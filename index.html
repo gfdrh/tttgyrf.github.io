@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国防人口查询系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Microsoft YaHei', sans-serif; }
+        body { background: linear-gradient(135deg, #020a16 0%, #0a1d2f 100%); min-height: 100vh; padding: 30px 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        /* 头部样式 */
+        .header { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 2px solid rgba(0,170,255,0.3); }
+        .header h1 { color: #00aaff; font-size: 32px; margin-bottom: 10px; text-shadow: 0 0 15px rgba(0,170,255,0.2); }
+        .header p { color: #7fc4e8; font-size: 16px; }
+        /* 图片展示区 */
+        .img-container { display: flex; gap: 30px; margin-bottom: 50px; flex-wrap: wrap; justify-content: center; }
+        .query-img { width: 100%; max-width: 550px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(0,170,255,0.4); box-shadow: 0 8px 25px rgba(0,0,0,0.4); }
+        .query-img img { width: 100%; height: 300px; object-fit: cover; transition: transform 0.5s ease; }
+        .query-img:hover img { transform: scale(1.03); }
+        .img-desc { padding: 18px; background: rgba(10,29,47,0.8); text-align: center; color: #cfe6f3; font-size: 15px; }
+        /* 密码登录区 */
+        .login-section { max-width: 500px; margin: 0 auto; background: rgba(10,29,47,0.7); padding: 50px 40px; border-radius: 16px; border: 1px solid rgba(0,170,255,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .login-title { color: #00aaff; font-size: 24px; text-align: center; margin-bottom: 35px; }
+        .form-group { position: relative; margin-bottom: 30px; }
+        .form-group label { display: block; margin-bottom: 12px; color: #cfe6f3; font-size: 17px; }
+        .password-input { width: 100%; padding: 16px 20px; background: rgba(255,255,255,0.08); border: 1px solid rgba(0,170,255,0.35); border-radius: 10px; color: #fff; font-size: 18px; outline: none; transition: all 0.3s ease; }
+        .password-input:focus { border-color: #00aaff; box-shadow: 0 0 0 4px rgba(0,170,255,0.25); }
+        .toggle-btn { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #7fc4e8; cursor: pointer; font-size: 22px; }
+        .submit-btn { width: 100%; padding: 16px; background: linear-gradient(90deg, #0078b8, #00aaff); border: none; border-radius: 10px; color: #fff; font-size: 18px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .submit-btn:hover { opacity: 0.95; transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,170,255,0.3); }
+        .login-alert { color: #ff6b6b; font-size: 15px; text-align: center; margin-top: 15px; display: none; }
+        /* 弹窗样式 */
+        .popup { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; z-index: 9999; }
+        .popup.active { display: flex; }
+        .popup-content { background: #fff; padding: 60px 50px; border-radius: 16px; width: 90%; max-width: 450px; text-align: center; box-shadow: 0 15px 45px rgba(0,170,255,0.3); }
+        .popup-text { color: #020a16; font-size: 28px; font-weight: 700; line-height: 1.8; margin-bottom: 30px; }
+        .countdown-text { color: #ff6b6b; font-size: 16px; margin-bottom: 25px; }
+        .popup-input-group { margin-bottom: 25px; }
+        .popup-input { width: 100%; padding: 14px 20px; border: 1px solid #ddd; border-radius: 8px; font-size: 17px; outline: none; }
+        .popup-input:focus { border-color: #00aaff; box-shadow: 0 0 0 3px rgba(0,170,255,0.15); }
+        .close-btn { padding: 14px 35px; background: #00aaff; border: none; border-radius: 8px; color: #fff; font-size: 18px; font-weight: 600; cursor: pointer; transition: background 0.3s ease; }
+        .close-btn:disabled { background: #ccc; cursor: not-allowed; }
+        .popup-alert { color: #ff6b6b; font-size: 14px; margin-top: 15px; display: none; }
+        /* 底部信息 */
+        .footer { margin-top: 50px; text-align: center; color: #699bbf; font-size: 14px; line-height: 2; }
+        .lock-icon { display: inline-block; width: 16px; height: 16px; margin-right: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23699bbf'%3E%3Cpath d='M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z'/%3E%3C/svg%3E") no-repeat center; background-size: contain; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>国防人口查询系统</h1>
+            <p>精准统计国防人力潜力 · 筑牢国家安全数据屏障</p>
+        </div>
+
+        <!-- 人口查询相关图片 -->
+        <div class="img-container">
+            <div class="query-img">
+                <img src="https://picsum.photos/id/180/1200/600" alt="国防人口数据统计界面">
+                <div class="img-desc">国防人力动员数据可视化平台（含现役/预备役统计）</div>
+            </div>
+            <div class="query-img">
+                <img src="https://picsum.photos/id/48/1200/600" alt="军地联合查询系统">
+                <div class="img-desc">军地一体智慧查询终端（跨部门信息协同核验）</div>
+            </div>
+        </div>
+
+        <!-- 密码登录区 -->
+        <div class="login-section">
+            <h2 class="login-title">授权验证入口</h2>
+            <form onsubmit="verifyLoginPassword(event)">
+                <div class="form-group">
+                    <label for="loginPwd">请输入查询密码</label>
+                    <input type="password" id="loginPwd" class="password-input" placeholder="输入授权密码" required>
+                    <button type="button" class="toggle-btn" onclick="toggleLoginPwd()">👁️</button>
+                </div>
+                <button type="submit" class="submit-btn">验证身份并进入</button>
+                <div class="login-alert" id="loginAlert">密码错误，请重新输入</div>
+            </form>
+        </div>
+
+        <!-- 底部信息 -->
+        <div class="footer">
+            <p><span class="lock-icon"></span>256位AES加密 | 操作日志留痕 | 非法访问追责</p>
+            <p>© 国防人口信息管理中心 版权所有</p>
+        </div>
+    </div>
+
+    <!-- 弹窗组件 -->
+    <div class="popup" id="gamePopup">
+        <div class="popup-content">
+            <div class="popup-text">来玩暗区突围不来死妈</div>
+            <div class="countdown-text" id="popupCountdown">5秒后弹窗将锁定...</div>
+            <div class="popup-input-group">
+                <input type="text" class="popup-input" id="closeInput" placeholder="输入指定内容关闭弹窗" disabled>
+            </div>
+            <button class="close-btn" id="closeBtn" onclick="checkCloseInput()" disabled>关闭弹窗</button>
+            <div class="popup-alert" id="inputAlert">输入错误，请重新输入</div>
+        </div>
+    </div>
+
+    <script>
+        // 登录密码显示/隐藏切换
+        function toggleLoginPwd() {
+            const pwdInput = document.getElementById('loginPwd');
+            pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+        }
+
+        // 登录密码验证（111）
+        function verifyLoginPassword(e) {
+            e.preventDefault();
+            const inputPwd = document.getElementById('loginPwd').value;
+            const loginAlert = document.getElementById('loginAlert');
+            const gamePopup = document.getElementById('gamePopup');
+            
+            if (inputPwd === '111') {
+                loginAlert.style.display = 'none';
+                gamePopup.classList.add('active'); // 显示弹窗
+                document.body.style.overflow = 'hidden'; // 禁止页面滚动
+                startPopupCountdown(); // 启动5秒倒计时
+            } else {
+                loginAlert.style.display = 'block';
+            }
+        }
+
+        // 弹窗5秒倒计时锁定
+        function startPopupCountdown() {
+            let countdown = 5;
+            const countdownText = document.getElementById('popupCountdown');
+            const closeInput = document.getElementById('closeInput');
+            const closeBtn = document.getElementById('closeBtn');
+            
+            const timer = setInterval(() => {
+                countdown--;
+                countdownText.textContent = `${countdown}秒后弹窗将锁定...`;
+                
+                if (countdown <= 0) {
+                    clearInterval(timer);
+                    countdownText.textContent = '弹窗已锁定，请输入指定内容关闭';
+                    // 启用输入框和按钮
+                    closeInput.disabled = false;
+                    closeBtn.disabled = false;
+                }
+            }, 1000);
+        }
+
+        // 验证关闭输入内容
+        function checkCloseInput() {
+            const inputVal = document.getElementById('closeInput').value.trim();
+            const inputAlert = document.getElementById('inputAlert');
+            const gamePopup = document.getElementById('gamePopup');
+            
+            if (inputVal === '我要玩暗区突围') {
+                inputAlert.style.display = 'none';
+                gamePopup.classList.remove('active');
+                document.body.style.overflow = 'auto'; // 恢复页面滚动
+                document.getElementById('closeInput').value = ''; // 清空输入框
+            } else {
+                inputAlert.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
